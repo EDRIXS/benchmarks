@@ -30,10 +30,12 @@ after a barrier. It includes the entire function call: model and operator
 construction, solver work, and result preparation. It excludes imports, the
 initial barrier, timing reduction, result disposal, and reporting. These are
 single observations with no repetitions. Before timing, every rank builds
-SciPy operators for `model(9)` to warm the shared Numba kernels, independently
-of `--nd`. This does not warm the PETSc/SLEPc solvers; first-use backend imports
-and initialization may still contribute to timings. The runs do not check numerical
-agreement between backends. Solver output may also appear in the terminal.
+SciPy operators for `model(9)` to warm the shared Numba kernels, then all ranks
+run a small PETSc `ed` case with `nd=9`, both independently of `--nd`. The latter
+keeps first-use PETSc/SLEPc imports and initialization out of the timed `ed` case.
+It does not run the XAS or RIXS solvers, and there is no corresponding Fortran
+warm-up. The runs do not check numerical agreement between backends. Solver output
+may also appear in the terminal.
 
 For comparisons, keep the machine, software versions, process placement, rank
 count, and thread settings consistent. For example, to use one thread per rank:
