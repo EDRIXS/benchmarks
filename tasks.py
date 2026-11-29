@@ -23,6 +23,8 @@ def main():
         problem, _, _ = model(9)
         warmup_ops = edrixs.get_ops(*problem, backend="scipy", use_numba=True)
         del warmup_ops, problem
+        # Pay PETSc/SLEPc first-use import and initialization costs before timing.
+        ed(9, backend="petsc")
         comm.Barrier()
 
         if comm.rank == 0:
