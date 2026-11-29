@@ -56,7 +56,7 @@ def xas(nd, backend='petsc', *, matrix_lifetime='retain'):
     backend_kws = {'matrix_lifetime': matrix_lifetime} if backend == 'petsc' else {}
     Ixas = edrixs.xas(
         eval_i, evec_i, hmat_n, trans_ops, ominc, pol_type=[('linear', 0)],
-        gamma_c=gamma_c, backend_kws=backend_kws)[:, 0]
+        gamma_c=gamma_c, backend_kws=backend_kws, temperature=100)[:, 0]
     Ixas /= Ixas.max()
     return ominc, Ixas
 
@@ -70,7 +70,7 @@ def rixsmap(nd, backend='petsc'):
     gamma_c = 0.48 / 2
     ominc = np.arange(resE-3, resE+3, 0.5)
     eloss = np.arange(-0.2, 3, 0.01)
-    backend_kws={"linsys_maxiter": 5000} if backend == "petsc" else {"linsys_max": 5000}
+    backend_kws={"linsys_maxiter": 5000, "linsys_tol": 1e-10} if backend == "petsc" else {"linsys_max": 5000, "linsys_tol": 1e-10}
     Irixs = edrixs.rixs(
     eval_i, evec_i, hmat_i, hmat_n, trans_ops,
     ominc, eloss,
@@ -79,7 +79,7 @@ def rixsmap(nd, backend='petsc'):
     pol_type=[
         ('linear', 0, 'linear', 0),
         ('linear', 0, 'linear', np.pi / 2),
-    ],
+    ], temperature=100,
     backend_kws=backend_kws
 )
     rixs_spectrum = Irixs[0].sum(axis=-1)
@@ -96,7 +96,7 @@ def rixsmap_recompute(nd, backend='petsc'):
     gamma_c = 0.48 / 2
     ominc = np.arange(resE-3, resE+3, 0.5)
     eloss = np.arange(-0.2, 3, 0.01)
-    backend_kws={"linsys_maxiter": 5000} if backend == "petsc" else {"linsys_max": 5000}
+    backend_kws={"linsys_maxiter": 5000, "linsys_tol": 1e-10} if backend == "petsc" else {"linsys_max": 5000, "linsys_tol": 1e-10}
     if backend == 'petsc':
         backend_kws.update({'matrix_lifetime': 'recompute'})
     Irixs = edrixs.rixs(
@@ -108,6 +108,7 @@ def rixsmap_recompute(nd, backend='petsc'):
         ('linear', 0, 'linear', 0),
         ('linear', 0, 'linear', np.pi / 2),
     ],
+    temperature=100,
     backend_kws=backend_kws
 )
     rixs_spectrum = Irixs[0].sum(axis=-1)
@@ -121,7 +122,7 @@ def singlerixs(nd, backend='petsc', *, matrix_lifetime='retain'):
     hmat_i, hmat_n, trans_ops = edrixs.get_ops(*problem, backend=backend)
     eval_i, evec_i = edrixs.ed(hmat_i, num_evals=3, shift=shift)
 
-    backend_kws={"linsys_maxiter": 5000} if backend == "petsc" else {"linsys_max": 5000}
+    backend_kws={"linsys_maxiter": 5000, "linsys_tol": 1e-10} if backend == "petsc" else {"linsys_max": 5000, "linsys_tol": 1e-10}
     if backend == 'petsc':
         backend_kws['matrix_lifetime'] = matrix_lifetime
 
@@ -136,6 +137,7 @@ def singlerixs(nd, backend='petsc', *, matrix_lifetime='retain'):
     pol_type=[
         ('linear', 0, 'linear', 0),
     ],
+    temperature=100,
     backend_kws=backend_kws
 )
     rixs_spectrum = Irixs[0].sum(axis=(-1))
